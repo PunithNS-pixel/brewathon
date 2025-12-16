@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebAR Learning - Visual Learning for Deaf Students</title>
+    <!-- Inlined critical CSS to avoid external fetch issues -->
+    <style>
+/* ===== MODERN WEBАР LEARNING PLATFORM ===== */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Alfa+Slab+One&display=swap');
+
+/* ===== RESET & VARIABLES ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root { --bg-dark:#0a0e27; --bg-darker:#000000; --text-primary:#ffffff; --text-secondary:#b0b8d4; --accent:#00d4ff; --accent-purple:#a78bfa; --border:rgba(255,255,255,0.1); --card-bg:rgba(20,25,50,0.4); --transition: all 0.3s cubic-bezier(0.25,0.46,0.45,0.94); }
+html, body { height:100%; background:linear-gradient(135deg, var(--bg-darker) 0%, var(--bg-dark) 100%); color:var(--text-primary); font-family:'JetBrains Mono', system-ui, -apple-system, sans-serif; line-height:1.6; overflow-x:hidden; }
+h1, h2, h3, h4, h5, h6 { font-family:'Alfa Slab One', serif; color:var(--text-primary); font-weight:700; }
+a { color:var(--accent); text-decoration:none; transition:var(--transition); }
+a:hover { color:var(--accent-purple); text-shadow:0 0 10px rgba(167,139,250,0.5); }
+@keyframes slideInDown { from{opacity:0; transform:translateY(-30px);} to{opacity:1; transform:translateY(0);} }
+@keyframes slideInUp { from{opacity:0; transform:translateY(30px);} to{opacity:1; transform:translateY(0);} }
+@keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.7;} }
+/* Navbar */
+.navbar { background:rgba(10,14,39,0.8); backdrop-filter:blur(20px); border-bottom:1px solid var(--border); padding:1rem 0; position:sticky; top:0; z-index:1000; animation:slideInDown 0.6s ease-out; }
+.nav-container { max-width:1200px; margin:0 auto; padding:0 20px; display:flex; justify-content:space-between; align-items:center; }
+.nav-brand { font-size:1.8em; font-weight:900; background:linear-gradient(135deg, var(--accent), var(--accent-purple)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; display:flex; align-items:center; gap:10px; }
+.nav-menu { display:flex; list-style:none; gap:2.5rem; }
+.nav-menu a { color:var(--text-secondary); font-size:0.95rem; position:relative; }
+.nav-menu a::after { content:''; position:absolute; bottom:-5px; left:0; width:0; height:2px; background:linear-gradient(90deg, var(--accent), var(--accent-purple)); transition:var(--transition); }
+.nav-menu a:hover::after { width:100%; }
+/* Hero */
+.hero { min-height:70vh; display:flex; align-items:center; justify-content:center; padding:80px 20px; position:relative; overflow:hidden; animation:fadeIn 0.8s ease-out; }
+.hero::before { content:''; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:800px; height:800px; background:radial-gradient(circle, rgba(0,212,255,0.1) 0%, transparent 70%); border-radius:50%; filter:blur(60px); z-index:-1; animation:pulse 4s ease-in-out infinite; }
+.hero-content { text-align:center; max-width:800px; animation:slideInUp 0.8s ease-out 0.2s both; }
+.hero h1 { font-size:3.0em; margin-bottom:20px; background:linear-gradient(135deg, var(--text-primary) 0%, var(--accent) 50%, var(--accent-purple) 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.btn { display:inline-block; padding:12px 20px; border-radius:10px; background:rgba(0,212,255,0.15); color:#00d4ff; border:1px solid rgba(0,212,255,0.4); transition:var(--transition); cursor:pointer; }
+.btn:hover { background:rgba(0,212,255,0.25); border-color:#00d4ff; }
+/* Lessons */
+.lessons-section { padding:40px 20px; }
+.section-title { text-align:center; margin-bottom:20px; }
+.lessons-grid { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:20px; }
+.lesson-card { background:rgba(20,25,50,0.4); border:1px solid var(--border); border-radius:16px; padding:18px; transition:var(--transition); }
+.lesson-card:hover { transform:translateY(-3px); box-shadow:0 10px 25px rgba(0, 212, 255, 0.08); }
+.lesson-icon { font-size:2em; color:#00d4ff; margin-bottom:8px; }
+.lesson-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+footer { text-align:center; padding:30px 20px; color:var(--text-secondary); border-top:1px solid var(--border); margin-top:30px; }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-cube"></i> WebAR Learning
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/">Home</a></li>
+                <li><a href="/dashboard">Dashboard</a></li>
+                <li><a href="#lessons">Lessons</a></li>
+                <li><a href="/teacher/login" style="color: #a78bfa; font-weight: 600;">Teacher</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Visual Learning Platform</h1>
+            <p>Explore 3D models and interactive lessons through augmented reality. Designed for deaf and hard of hearing students in India.</p>
+            <a href="#lessons" class="btn btn-primary">Start Exploring</a>
+        </div>
+    </section>
+
+    <section id="lessons" class="lessons-section">
+        <h2 class="section-title">Available Lessons</h2>
+        <div class="lessons-grid">
+            {% for lesson_id, lesson in lessons.items() %}
+            <div class="lesson-card">
+                <div class="lesson-icon">
+                    {% if lesson_id == 1 %}
+                        <i class="fas fa-water"></i>
+                    {% elif lesson_id == 2 %}
+                        <i class="fas fa-sun"></i>
+                    {% elif lesson_id == 3 %}
+                        <i class="fas fa-leaf"></i>
+                    {% else %}
+                        <i class="fas fa-globe"></i>
+                    {% endif %}
+                </div>
+                <div class="category">{{ lesson.category }}</div>
+                <h3>{{ lesson.title }}</h3>
+                <p>{{ lesson.description }}</p>
+                <div class="lesson-actions">
+                    <a href="/lesson/{{ lesson_id }}" class="btn">Learn</a>
+                    <a href="/embed/{{ lesson_id }}" class="btn" target="_blank" title="Open 3D Viewer">
+                        <i class="fas fa-cube"></i> 3D View
+                    </a>
+                    <button onclick="showQRCode({{ lesson_id }}, '{{ lesson.title }}')" class="btn" style="background: rgba(0, 212, 255, 0.2); border: 1px solid #00d4ff; color: #00d4ff; cursor: pointer;" title="Generate QR Code">
+                        <i class="fas fa-qrcode"></i> QR
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 WebAR Learning Platform</p>
+        <p>Empowering Deaf Students Through Visual Learning in India</p>
+    </footer>
+
+    <div id="qrModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; padding: 20px; box-sizing: border-box; overflow-y: auto;">
+        <div style="background: #0a0e27; border-radius: 15px; max-width: 500px; margin: 50px auto; padding: 30px; border: 1px solid #00d4ff;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="margin: 0; color: white;">Scan to Learn</h2>
+                <button onclick="closeQRCode()" style="background: none; border: none; color: white; font-size: 24px; cursor: pointer;">&times;</button>
+            </div>
+            
+            <div id="qrContent" style="text-align: center;">
+                <p style="color: var(--text-secondary);">Loading QR code...</p>
+            </div>
+            
+            <p style="color: var(--text-secondary); font-size: 0.9em; text-align: center; margin-top: 20px;">
+                Scan this code with your phone to access the 3D learning viewer
+            </p>
+        </div>
+    </div>
+
+    <script src="/js/main.js"></script>
+    <script>
+        function showQRCode(lessonId, lessonTitle) {
+            const modal = document.getElementById('qrModal');
+            const content = document.getElementById('qrContent');
+            
+            content.innerHTML = '<p style="color: var(--text-secondary);">Generating QR code...</p>';
+            modal.style.display = 'block';
+            
+            // Fetch QR code
+            fetch(`/api/qrcode/${lessonId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        content.innerHTML = `
+                            <div style="margin-bottom: 20px;">
+                                <img src="${data.qrcode_url}" alt="QR Code for ${lessonTitle}" style="width: 300px; height: 300px; border: 2px solid #00d4ff; border-radius: 10px; padding: 10px; background: white;">
+                            </div>
+                            <p style="color: white; margin: 10px 0;"><strong>${lessonTitle}</strong></p>
+                            <p style="color: var(--text-secondary); margin: 10px 0; font-size: 0.9em;">
+                                Points to: <code style="background: rgba(0,212,255,0.1); padding: 5px 10px; border-radius: 5px; color: #00d4ff;">${data.embed_url}</code>
+                            </p>
+                            <button onclick="downloadQRCode('${data.qrcode_url}', '${lessonTitle}')" style="background: rgba(0, 212, 255, 0.2); border: 1px solid #00d4ff; color: #00d4ff; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 15px;">
+                                <i class="fas fa-download"></i> Download QR Code
+                            </button>
+                        `;
+                    } else {
+                        content.innerHTML = '<p style="color: red;">Error generating QR code</p>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    content.innerHTML = '<p style="color: red;">Error loading QR code</p>';
+                });
+        }
+
+        function closeQRCode() {
+            document.getElementById('qrModal').style.display = 'none';
+        }
+
+        function downloadQRCode(url, title) {
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `qrcode-${title.toLowerCase().replace(/\s+/g, '-')}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('qrModal').addEventListener('click', function(e) {
+            if (e.target === this) closeQRCode();
+        });
+    </script>

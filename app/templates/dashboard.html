@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-chalkboard-user"></i> Student Dashboard
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/">Home</a></li>
+                <li><a href="/dashboard">Dashboard</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <h1 class="section-title">My Learning Progress</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon"></div>
+                <div class="stat-number" id="totalLessons">4</div>
+                <div class="stat-label">Available Lessons</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-number" id="completedCount">0</div>
+                <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⏱️</div>
+                <div class="stat-number" id="totalTime">0h</div>
+                <div class="stat-label">Total Time</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-number" id="progressPercent">0%</div>
+                <div class="stat-label">Progress</div>
+            </div>
+        </div>
+
+        <h2 class="section-title" style="margin-top: 60px;">My Lessons</h2>
+
+        <div class="lessons-grid" id="lessonsContainer">
+            <!-- Lesson cards will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 WebAR Learning Platform - Student Dashboard</p>
+    </footer>
+
+    <div id="qrModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; padding: 20px; box-sizing: border-box; overflow-y: auto;">
+        <div style="background: #0a0e27; border-radius: 15px; max-width: 500px; margin: 50px auto; padding: 30px; border: 1px solid #00d4ff;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="margin: 0; color: white;">Scan to Learn</h2>
+                <button onclick="closeQRCode()" style="background: none; border: none; color: white; font-size: 24px; cursor: pointer;">&times;</button>
+            </div>
+            
+            <div id="qrContent" style="text-align: center;">
+                <p style="color: var(--text-secondary);">Loading QR code...</p>
+            </div>
+            
+            <p style="color: var(--text-secondary); font-size: 0.9em; text-align: center; margin-top: 20px;">
+                Scan this code with your phone to access the 3D learning viewer
+            </p>
+        </div>
+    </div>
+
+    <script src="/js/main.js"></script>
+    <script>
+        function showQRCode(lessonId, lessonTitle) {
+            const modal = document.getElementById('qrModal');
+            const content = document.getElementById('qrContent');
+            
+            content.innerHTML = '<p style="color: var(--text-secondary);">Generating QR code...</p>';
+            modal.style.display = 'block';
+            
+            // Fetch QR code
+            fetch(`/api/qrcode/${lessonId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        content.innerHTML = `
+                            <div style="margin-bottom: 20px;">
+                                <img src="${data.qrcode_url}" alt="QR Code for ${lessonTitle}" style="width: 300px; height: 300px; border: 2px solid #00d4ff; border-radius: 10px; padding: 10px; background: white;">
+                            </div>
+                            <p style="color: white; margin: 10px 0;"><strong>${lessonTitle}</strong></p>
+                            <p style="color: var(--text-secondary); margin: 10px 0; font-size: 0.9em;">
+                                Points to: <code style="background: rgba(0,212,255,0.1); padding: 5px 10px; border-radius: 5px; color: #00d4ff;">${data.embed_url}</code>
+                            </p>
+                            <button onclick="downloadQRCode('${data.qrcode_url}', '${lessonTitle}')" style="background: rgba(0, 212, 255, 0.2); border: 1px solid #00d4ff; color: #00d4ff; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 15px;">
+                                <i class="fas fa-download"></i> Download QR Code
+                            </button>
+                        `;
+                    } else {
+                        content.innerHTML = '<p style="color: red;">Error generating QR code</p>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    content.innerHTML = '<p style="color: red;">Error loading QR code</p>';
+                });
+        }
+
+        function closeQRCode() {
+            document.getElementById('qrModal').style.display = 'none';
+        }
+
+        function downloadQRCode(url, title) {
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `qrcode-${title.toLowerCase().replace(/\s+/g, '-')}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('qrModal').addEventListener('click', function(e) {
+            if (e.target === this) closeQRCode();
+        });
+        
+        // Load lessons from API
+        async function loadLessons() {
+            try {
+                const response = await fetch('/api/lessons');
+                const lessons = await response.json();
+                const container = document.getElementById('lessonsContainer');
+                
+                container.innerHTML = Object.entries(lessons).map(([id, lesson]) => `
+                    <div class="lesson-card">
+                        <div class="lesson-header" style="background: linear-gradient(135deg, #1a1f3a 0%, #0a0e27 100%); padding: 20px; border-radius: 15px 15px 0 0;">
+                            <div style="color: #00d4ff; font-size: 2.5em; margin-bottom: 10px;">
+                                <i class="fas fa-cube"></i>
+                            </div>
+                            <h3 style="margin: 0; color: white;">${lesson.title}</h3>
+                            <p style="margin: 5px 0; color: var(--text-secondary); font-size: 0.9em;">
+                                <i class="fas fa-tag"></i> ${lesson.category}
+                            </p>
+                        </div>
+                        <p style="color: var(--text-secondary); margin-bottom: 20px; padding: 15px; padding-top: 20px;">${lesson.description}</p>
+                        
+                        <div style="background: rgba(0, 212, 255, 0.1); border-left: 3px solid #00d4ff; padding: 10px; border-radius: 5px; margin-bottom: 15px; margin-left: 15px; margin-right: 15px;">
+                            <p style="color: var(--text-primary); font-size: 0.9em; margin: 0;">
+                                <i class="fas fa-info-circle"></i> ${lesson.caption}
+                            </p>
+                        </div>
+
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; padding: 0 15px 15px;">
+                            <a href="/lesson/${id}" class="btn btn-primary" style="flex: 1; padding: 12px; text-align: center; text-decoration: none;">
+                                <i class="fas fa-play"></i> Learn
+                            </a>
+                            <button onclick="showQRCode(${id}, '${lesson.title}')" class="btn" style="flex: 1; padding: 12px; text-align: center; text-decoration: none; background: rgba(0, 212, 255, 0.2); border: 1px solid #00d4ff; color: #00d4ff; cursor: pointer;">
+                                <i class="fas fa-qrcode"></i> QR Code
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading lessons:', error);
+            }
+        }
+
+        // Load progress data from localStorage
+        function loadProgress() {
+            const progress = JSON.parse(localStorage.getItem('studentProgress') || '{}');
+            const totalLessons = Object.keys(progress).length || 4;
+            
+            const completed = Object.values(progress).filter(p => p.completed).length;
+            const percentage = totalLessons > 0 ? Math.round((completed / totalLessons) * 100) : 0;
+            
+            let totalHours = 0;
+            Object.values(progress).forEach(lesson => {
+                totalHours += (lesson.timeSpent || 0) / 3600;
+            });
+
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('totalTime').textContent = totalHours.toFixed(1) + 'h';
+            document.getElementById('progressPercent').textContent = percentage + '%';
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadLessons();
+            loadProgress();
+        });
+    </script>
+</body>
+</html>

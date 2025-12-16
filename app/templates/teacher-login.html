@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Login - Parental Controls</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            padding: 20px;
+        }
+        .login-card {
+            background: rgba(26, 31, 58, 0.95);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 20px;
+            padding: 50px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: slideInUp 0.6s ease;
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .login-icon {
+            font-size: 3.5em;
+            color: #00d4ff;
+            margin-bottom: 15px;
+            animation: float 3s ease-in-out infinite;
+        }
+        .login-header h1 {
+            color: white;
+            margin: 15px 0;
+            font-size: 2em;
+        }
+        .login-header p {
+            color: var(--text-secondary);
+            font-size: 0.95em;
+        }
+        .form-group {
+            margin-bottom: 25px;
+        }
+        .form-label {
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: block;
+            font-size: 0.95em;
+        }
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 10px;
+            color: white;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .form-input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.08);
+            border-color: #00d4ff;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.1);
+        }
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+        .login-button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #00d4ff, #a78bfa);
+            border: none;
+            border-radius: 10px;
+            color: black;
+            font-weight: 700;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .login-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.4);
+        }
+        .login-button:active {
+            transform: translateY(0);
+        }
+        .login-error {
+            background: rgba(244, 67, 54, 0.1);
+            border: 1px solid #f44336;
+            color: #ff9999;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            display: none;
+        }
+        .login-error.show {
+            display: block;
+            animation: slideInDown 0.3s ease;
+        }
+        .login-footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(0, 212, 255, 0.1);
+        }
+        .login-footer p {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+        }
+        .login-footer a {
+            color: #00d4ff;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+        .login-footer a:hover {
+            color: #a78bfa;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h1>Teacher Access</h1>
+                <p>Parental Controls & Monitoring</p>
+            </div>
+
+            <div id="errorMessage" class="login-error"></div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label" for="teacherName">
+                        <i class="fas fa-user"></i> Teacher Name
+                    </label>
+                    <input
+                        type="text"
+                        id="teacherName"
+                        class="form-input"
+                        placeholder="Enter your name"
+                        required
+                    />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="teacherPassword">
+                        <i class="fas fa-key"></i> Master Password
+                    </label>
+                    <input
+                        type="password"
+                        id="teacherPassword"
+                        class="form-input"
+                        placeholder="Enter password"
+                        required
+                    />
+                </div>
+
+                <button type="submit" class="login-button">
+                    <i class="fas fa-sign-in-alt"></i> Login to Dashboard
+                </button>
+            </form>
+
+            <div class="login-footer">
+                <p>
+                    <strong>Demo Credentials:</strong><br>
+                    Name: Teacher | Password: teacher123
+                </p>
+                <p>
+                    <a href="/">← Back to Home</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple session-based authentication
+        const TEACHER_CREDENTIALS = {
+            name: 'Teacher',
+            password: 'teacher123'
+        };
+
+        function handleLogin(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('teacherName').value.trim();
+            const password = document.getElementById('teacherPassword').value;
+            const errorDiv = document.getElementById('errorMessage');
+
+            // Validate credentials (simple demo - in production use secure backend auth)
+            if (name === TEACHER_CREDENTIALS.name && password === TEACHER_CREDENTIALS.password) {
+                // Store session in sessionStorage (lost when browser closes)
+                sessionStorage.setItem('teacherLoggedIn', 'true');
+                sessionStorage.setItem('teacherName', name);
+                sessionStorage.setItem('loginTime', new Date().toISOString());
+
+                // Redirect to teacher dashboard
+                window.location.href = '/teacher/dashboard';
+            } else {
+                errorDiv.textContent = '❌ Invalid credentials. Please try again.';
+                errorDiv.classList.add('show');
+                setTimeout(() => {
+                    errorDiv.classList.remove('show');
+                }, 5000);
+            }
+        }
+
+        // Check if already logged in
+        if (sessionStorage.getItem('teacherLoggedIn') === 'true') {
+            window.location.href = '/teacher/dashboard';
+        }
+    </script>
+</body>
+</html>

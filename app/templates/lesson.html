@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lesson Viewer</title>
+    <!-- Inline critical CSS to avoid blocked static fetch -->
+    <style>
+*{margin:0;padding:0;box-sizing:border-box} :root{--bg-dark:#0a0e27;--text-primary:#fff;--text-secondary:#b0b8d4;--accent:#00d4ff;--border:rgba(255,255,255,0.1)} html,body{height:100%;background:linear-gradient(135deg,#000 0%,var(--bg-dark) 100%);color:var(--text-primary);font-family:'JetBrains Mono',system-ui,-apple-system,sans-serif;line-height:1.6;overflow-x:hidden}
+.navbar{background:rgba(10,14,39,.8);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:1rem 0;position:sticky;top:0;z-index:1000}
+.nav-container{max-width:1200px;margin:0 auto;padding:0 20px;display:flex;justify-content:space-between;align-items:center}
+.btn{display:inline-block;padding:10px 16px;border-radius:10px;background:rgba(0,212,255,.15);color:#00d4ff;border:1px solid rgba(0,212,255,.4);cursor:pointer}
+.viewer-container{min-height:350px;border:1px solid var(--border);border-radius:12px;background:rgba(20,25,50,.3)}
+.lesson-info-panel{color:var(--text-primary)} .lesson-category,.lesson-description{color:var(--text-secondary)}
+footer{text-align:center;padding:20px;color:var(--text-secondary);border-top:1px solid var(--border);margin-top:20px}
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.babylonjs.com/babylon.js"></script>
+    <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-graduation-cap"></i> Learning Platform
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/">Home</a></li>
+                <li><a href="/dashboard">Dashboard</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="lesson-container">
+        <div class="lesson-header">
+            <a href="/" class="btn" style="position: absolute; left: 20px; top: 20px;">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+        </div>
+
+        <div class="viewer-section">
+            <div class="viewer-main" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; align-items: start;">
+                <!-- Left Column: 3D Model Viewer with Sign Language Captions -->
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <div class="viewer-container" style="min-height: 350px;">
+                        <canvas id="renderCanvas" style="width: 100%; height: 100%;"></canvas>
+                        <div class="viewer-controls">
+                            <p style="color: var(--text-secondary); font-size: 0.9em;">Use mouse to rotate • Scroll to zoom</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Sign Language Captions -->
+                    <div style="background: rgba(0, 212, 255, 0.1); border: 1px solid #00d4ff; border-radius: 10px; padding: 15px;">
+                        <h3 style="color: white; margin: 0 0 10px 0; font-size: 1em;">
+                            <i class="fas fa-closed-captioning"></i> Sign Language Captions
+                        </h3>
+                        <div id="signCaptions" style="color: var(--text-secondary); font-size: 0.9em; line-height: 1.6; max-height: 120px; overflow-y: auto;">
+                            {% if lesson_id == 1 %}
+                            <p><strong>Water Cycle:</strong> Water evaporates from oceans and lakes, forms clouds in the sky, falls as rain or snow, and returns to bodies of water. This continuous cycle sustains all life on Earth.</p>
+                            {% elif lesson_id == 2 %}
+                            <p><strong>Solar System:</strong> Our solar system has 8 planets orbiting the Sun. Mercury, Venus, Earth, and Mars are rocky planets. Jupiter, Saturn, Uranus, and Neptune are gas giants.</p>
+                            {% elif lesson_id == 3 %}
+                            <p><strong>Photosynthesis:</strong> Plants use sunlight, water, and carbon dioxide to make food (glucose) and release oxygen. This process happens in chloroplasts and is essential for life on Earth.</p>
+                            {% elif lesson_id == 4 %}
+                            <p><strong>Tectonic Plates:</strong> Earth's crust is broken into large pieces called tectonic plates. These plates move slowly, causing earthquakes, volcanoes, and mountain formation.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Video & Lesson Info -->
+                <div class="lesson-info-panel" style="display: flex; flex-direction: column; gap: 15px;">
+                    <!-- Sign Language Video -->
+                    <div style="background: rgba(0, 212, 255, 0.1); border: 1px solid #00d4ff; border-radius: 10px; padding: 12px;">
+                        <h3 style="color: white; margin: 0 0 10px 0; font-size: 1.1em;">
+                            <i class="fas fa-hands"></i> Sign Language Explanation
+                        </h3>
+                        <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px;">
+                            {% if lesson_id == 1 %}
+                            <iframe style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" 
+                                src="https://www.youtube.com/embed/al-do-HGuIk" 
+                                frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            {% elif lesson_id == 2 %}
+                            <iframe style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" 
+                                src="https://www.youtube.com/embed/9bvxvyda_8U" 
+                                frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            {% elif lesson_id == 3 %}
+                            <iframe style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" 
+                                src="https://www.youtube.com/embed/uZlvGxFVyPU" 
+                                frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            {% elif lesson_id == 4 %}
+                            <iframe style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" 
+                                src="https://www.youtube.com/embed/cvOd9nmETjo" 
+                                frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            {% endif %}
+                        </div>
+                        <p style="color: var(--text-secondary); font-size: 0.8em; margin: 8px 0 0 0;">
+                            <i class="fas fa-info-circle"></i> Sign language video for deaf learners
+                        </p>
+                    </div>
+
+                    <!-- Lesson Info -->
+                    <div style="padding: 10px 0;">
+                        <h1 style="margin-top: 0; font-size: 1.8em;">{{ lesson.title }}</h1>
+                        <p class="lesson-category" style="margin: 8px 0;">
+                            <i class="fas fa-tag"></i> {{ lesson.category }}
+                        </p>
+                        <p class="lesson-description" style="margin: 10px 0;">{{ lesson.description }}</p>
+                        
+                        {% if lesson.caption %}
+                        <div class="lesson-caption" style="margin-top: 12px;">
+                            <h3 style="font-size: 1em; margin: 0 0 5px 0;"><i class="fas fa-closed-captioning"></i> Caption</h3>
+                            <p style="margin: 0;">{{ lesson.caption }}</p>
+                        </div>
+                        {% endif %}
+
+                    <div class="lesson-actions" style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;">
+                        <a href="/embed/{{ lesson_id }}" class="btn btn-primary" target="_blank" title="Open in VR/3D fullscreen viewer" style="flex: 1; min-width: 120px; text-align: center;">
+                            <i class="fas fa-cube"></i> VR/3D View
+                        </a>
+                        <a href="/api/qrcode/{{ lesson_id }}" class="btn" target="_blank" title="Generate scannable QR code" style="flex: 1; min-width: 120px; text-align: center;">
+                            <i class="fas fa-qrcode"></i> Generate QR
+                        </a>
+                        <button onclick="toggleFullscreen()" class="btn" style="flex: 1; min-width: 120px;">
+                            <i class="fas fa-expand"></i> Fullscreen
+                        </button>
+                        <button onclick="startQuiz()" class="btn btn-primary" style="flex: 1; min-width: 120px;">
+                            <i class="fas fa-question-circle"></i> Take Quiz
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Modal -->
+    <div id="quizModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.9); z-index: 2000; overflow-y: auto;">
+        <div style="max-width: 800px; margin: 50px auto; background: linear-gradient(135deg, #1a1f3a 0%, #0a0e27 100%); border-radius: 15px; padding: 30px; border: 2px solid #00d4ff;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: white; margin: 0;">
+                    <i class="fas fa-brain"></i> Quiz: {{ lesson.title }}
+                </h2>
+                <button onclick="closeQuiz()" class="btn" style="padding: 8px 15px;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div id="quizContent" style="color: white; min-height: 200px;">
+                <div style="text-align: center; padding: 40px;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 3em; color: #00d4ff;"></i>
+                    <p style="margin-top: 20px;">Generating quiz questions...</p>
+                </div>
+            </div>
+            
+            <div id="quizResults" style="display: none; margin-top: 20px; padding: 20px; background: rgba(0, 212, 255, 0.1); border-radius: 10px;">
+                <h3 style="color: #00d4ff; margin-top: 0;">Results</h3>
+                <div id="scoreDisplay"></div>
+                <button onclick="closeQuiz()" class="btn btn-primary" style="margin-top: 15px;">
+                    <i class="fas fa-check"></i> Complete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 WebAR Learning Platform - {{ lesson.title }}</p>
+    </footer>
+
+    <script>
+        const canvas = document.getElementById("renderCanvas");
+        const engine = new BABYLON.Engine(canvas, true);
+        let scene;
+        let sessionStartTime = Date.now();
+
+        async function initializeScene() {
+            scene = new BABYLON.Scene(engine);
+            
+            // Set up camera
+            const camera = new BABYLON.ArcRotateCamera(
+                "camera",
+                Math.PI / 2,
+                Math.PI / 2.5,
+                100,
+                BABYLON.Vector3.Zero(),
+                scene
+            );
+            camera.attachControl(canvas, true);
+            camera.wheelPrecision = 50;
+            camera.inertia = 0.7;
+            
+            // Set up lights
+            const light1 = new BABYLON.HemisphericLight("light1", new BABYLON.Vector3(0, 1, 0), scene);
+            light1.intensity = 0.8;
+            
+            const light2 = new BABYLON.PointLight("light2", new BABYLON.Vector3(10, 10, 10), scene);
+            light2.intensity = 0.5;
+
+            // Set background
+            scene.clearColor = new BABYLON.Color3.FromHexString("#0a0e27");
+
+            // Load GLB model
+            try {
+                const modelPath = "/static/models/" + "{{ lesson.model }}";
+                await BABYLON.SceneLoader.ImportMeshAsync("", "/static/models/", "{{ lesson.model }}", scene);
+                
+                // Center and scale the model
+                const meshes = scene.meshes.filter(m => m !== camera);
+                if (meshes.length > 0) {
+                    const boundingInfo = BABYLON.Mesh.CenterOfMassFromVertices(meshes);
+                    meshes.forEach(mesh => {
+                        if (mesh.getBoundingInfo) {
+                            const bb = mesh.getBoundingInfo().boundingBox;
+                            const size = BABYLON.Vector3.Distance(bb.minimum, bb.maximum);
+                            if (size > 0) {
+                                camera.radius = size * 2;
+                            }
+                        }
+                    });
+                }
+                
+                document.querySelector('.viewer-controls').innerHTML = 
+                    '<p style="color: var(--text-secondary); font-size: 0.9em;">✓ Model loaded | Use mouse to rotate • Scroll to zoom</p>';
+            } catch (error) {
+                console.error("Error loading model:", error);
+                document.querySelector('.viewer-controls').innerHTML = 
+                    '<p style="color: red; font-size: 0.9em;">Error loading 3D model</p>';
+            }
+
+            // Render loop
+            engine.runRenderLoop(() => {
+                scene.render();
+            });
+        }
+
+        function toggleFullscreen() {
+            const container = document.querySelector('.viewer-container');
+            if (container.requestFullscreen) {
+                container.requestFullscreen();
+            } else if (container.mozRequestFullScreen) {
+                container.mozRequestFullScreen();
+            } else if (container.webkitRequestFullscreen) {
+                container.webkitRequestFullscreen();
+            }
+        }
+
+        // Quiz functionality with pre-loaded questions
+        let quizQuestions = [];
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+
+        // Pre-defined quiz questions for each lesson
+        const quizData = {
+            1: { // Water Cycle
+                questions: [
+                    {
+                        question: "What is the process by which water changes from liquid to gas?",
+                        options: ["Condensation", "Evaporation", "Precipitation", "Collection"],
+                        correct: 1
+                    },
+                    {
+                        question: "What happens when water vapor cools and changes back into liquid droplets?",
+                        options: ["Evaporation", "Sublimation", "Condensation", "Melting"],
+                        correct: 2
+                    },
+                    {
+                        question: "Which of the following is NOT a form of precipitation?",
+                        options: ["Rain", "Snow", "Fog", "Hail"],
+                        correct: 2
+                    },
+                    {
+                        question: "Where does most evaporation occur?",
+                        options: ["Rivers", "Lakes", "Oceans", "Clouds"],
+                        correct: 2
+                    },
+                    {
+                        question: "What drives the water cycle?",
+                        options: ["Wind", "The Sun", "Gravity", "Earth's rotation"],
+                        correct: 1
+                    }
+                ]
+            },
+            2: { // Solar System
+                questions: [
+                    {
+                        question: "Which planet is closest to the Sun?",
+                        options: ["Venus", "Mercury", "Mars", "Earth"],
+                        correct: 1
+                    },
+                    {
+                        question: "How many planets are in our solar system?",
+                        options: ["7", "8", "9", "10"],
+                        correct: 1
+                    },
+                    {
+                        question: "Which is the largest planet in our solar system?",
+                        options: ["Saturn", "Neptune", "Jupiter", "Uranus"],
+                        correct: 2
+                    },
+                    {
+                        question: "Which planets are known as gas giants?",
+                        options: ["Mercury, Venus, Earth, Mars", "Jupiter, Saturn, Uranus, Neptune", "Earth, Mars, Jupiter", "Venus, Earth, Mars"],
+                        correct: 1
+                    },
+                    {
+                        question: "What is the red spot on Jupiter?",
+                        options: ["A volcano", "A giant storm", "A crater", "An ocean"],
+                        correct: 1
+                    }
+                ]
+            },
+            3: { // Photosynthesis
+                questions: [
+                    {
+                        question: "What gas do plants take in during photosynthesis?",
+                        options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Hydrogen"],
+                        correct: 2
+                    },
+                    {
+                        question: "What gas do plants release during photosynthesis?",
+                        options: ["Carbon Dioxide", "Oxygen", "Nitrogen", "Methane"],
+                        correct: 1
+                    },
+                    {
+                        question: "Where does photosynthesis occur in plant cells?",
+                        options: ["Nucleus", "Mitochondria", "Chloroplasts", "Cell wall"],
+                        correct: 2
+                    },
+                    {
+                        question: "What is the main product of photosynthesis?",
+                        options: ["Water", "Oxygen", "Glucose (sugar)", "Nitrogen"],
+                        correct: 2
+                    },
+                    {
+                        question: "What gives plants their green color?",
+                        options: ["Carotene", "Chlorophyll", "Melanin", "Xanthophyll"],
+                        correct: 1
+                    }
+                ]
+            },
+            4: { // Tectonic Plates
+                questions: [
+                    {
+                        question: "What are tectonic plates?",
+                        options: ["Ocean currents", "Large pieces of Earth's crust", "Types of rocks", "Volcanic ash"],
+                        correct: 1
+                    },
+                    {
+                        question: "What causes tectonic plates to move?",
+                        options: ["Wind", "Ocean waves", "Convection currents in the mantle", "Gravity alone"],
+                        correct: 2
+                    },
+                    {
+                        question: "What happens at a convergent plate boundary?",
+                        options: ["Plates move apart", "Plates slide past each other", "Plates collide", "Plates stay still"],
+                        correct: 2
+                    },
+                    {
+                        question: "Which natural disaster is commonly caused by tectonic plate movement?",
+                        options: ["Tornadoes", "Earthquakes", "Hurricanes", "Floods"],
+                        correct: 1
+                    },
+                    {
+                        question: "What type of mountain is formed when tectonic plates collide?",
+                        options: ["Volcanic mountains", "Fold mountains", "Dome mountains", "Plateau"],
+                        correct: 1
+                    }
+                ]
+            }
+        };
+
+        function startQuiz() {
+            document.getElementById('quizModal').style.display = 'block';
+            document.getElementById('quizContent').innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 3em; color: #00d4ff;"></i>
+                    <p style="margin-top: 20px;">Loading quiz questions...</p>
+                </div>
+            `;
+            document.getElementById('quizResults').style.display = 'none';
+
+            // Simulate loading delay for better UX
+            setTimeout(() => {
+                const lessonId = {{ lesson_id }};
+                quizQuestions = quizData[lessonId].questions;
+                currentQuestionIndex = 0;
+                userAnswers = [];
+                displayQuestion();
+            }, 800);
+        }
+
+        function displayQuestion() {
+            if (currentQuestionIndex >= quizQuestions.length) {
+                showResults();
+                return;
+            }
+
+            const q = quizQuestions[currentQuestionIndex];
+            const optionLabels = ['A', 'B', 'C', 'D'];
+            
+            document.getElementById('quizContent').innerHTML = `
+                <div style="margin-bottom: 20px;">
+                    <span style="color: #00d4ff; font-weight: bold;">Question ${currentQuestionIndex + 1} of ${quizQuestions.length}</span>
+                </div>
+                
+                <h3 style="margin-bottom: 25px; line-height: 1.5;">${q.question}</h3>
+                
+                <div id="quizOptions" style="display: flex; flex-direction: column; gap: 12px;">
+                    ${q.options.map((opt, idx) => `
+                        <button onclick="selectAnswer(${idx})" class="quiz-option" data-index="${idx}" 
+                            style="padding: 15px 20px; background: rgba(255, 255, 255, 0.05); border: 2px solid rgba(0, 212, 255, 0.3); 
+                            border-radius: 10px; color: white; text-align: left; cursor: pointer; transition: all 0.3s; font-size: 1em;">
+                            <strong>${optionLabels[idx]}.</strong> ${opt}
+                        </button>
+                    `).join('')}
+                </div>
+                
+                <div style="margin-top: 25px; text-align: center;">
+                    <button onclick="nextQuestion()" id="nextBtn" class="btn btn-primary" disabled style="padding: 12px 30px;">
+                        ${currentQuestionIndex < quizQuestions.length - 1 ? 'Next Question' : 'Finish Quiz'}
+                        <i class="fas fa-arrow-right" style="margin-left: 8px;"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        function selectAnswer(optionIndex) {
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(opt => {
+                opt.style.background = 'rgba(255, 255, 255, 0.05)';
+                opt.style.borderColor = 'rgba(0, 212, 255, 0.3)';
+            });
+            
+            options[optionIndex].style.background = 'rgba(0, 212, 255, 0.2)';
+            options[optionIndex].style.borderColor = '#00d4ff';
+            
+            userAnswers[currentQuestionIndex] = optionIndex;
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function nextQuestion() {
+            if (userAnswers[currentQuestionIndex] === undefined) {
+                alert('Please select an answer before continuing');
+                return;
+            }
+            
+            currentQuestionIndex++;
+            displayQuestion();
+        }
+
+        function showResults() {
+            let correctCount = 0;
+            quizQuestions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.correct) {
+                    correctCount++;
+                }
+            });
+
+            const percentage = Math.round((correctCount / quizQuestions.length) * 100);
+            const passed = percentage >= 60;
+            
+            document.getElementById('quizContent').style.display = 'none';
+            document.getElementById('quizResults').style.display = 'block';
+            
+            document.getElementById('scoreDisplay').innerHTML = `
+                <div style="text-align: center; padding: 20px;">
+                    <div style="font-size: 4em; margin-bottom: 15px;">
+                        ${passed ? '🎉' : '📚'}
+                    </div>
+                    <h2 style="color: ${passed ? '#4ade80' : '#fbbf24'}; margin: 10px 0;">
+                        ${passed ? 'Congratulations!' : 'Keep Learning!'}
+                    </h2>
+                    <p style="font-size: 2em; font-weight: bold; color: white; margin: 15px 0;">
+                        ${correctCount} / ${quizQuestions.length}
+                    </p>
+                    <p style="font-size: 1.2em; color: var(--text-secondary);">
+                        Score: ${percentage}%
+                    </p>
+                    ${passed ? 
+                        '<p style="color: #4ade80; margin-top: 15px;">✓ You have mastered this topic!</p>' : 
+                        '<p style="color: #fbbf24; margin-top: 15px;">Review the material and try again!</p>'
+                    }
+                </div>
+                
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(0, 212, 255, 0.3);">
+                    <h4 style="color: #00d4ff; margin-bottom: 15px;">Review Your Answers:</h4>
+                    ${quizQuestions.map((q, idx) => `
+                        <div style="margin-bottom: 15px; padding: 12px; background: rgba(0, 0, 0, 0.3); border-radius: 8px; border-left: 3px solid ${userAnswers[idx] === q.correct ? '#4ade80' : '#ff6b6b'};">
+                            <p style="margin: 0 0 8px 0; font-weight: bold;">Q${idx + 1}: ${q.question}</p>
+                            <p style="margin: 5px 0; color: ${userAnswers[idx] === q.correct ? '#4ade80' : '#ff6b6b'};">
+                                Your answer: ${q.options[userAnswers[idx]]}
+                                ${userAnswers[idx] === q.correct ? '✓' : '✗'}
+                            </p>
+                            ${userAnswers[idx] !== q.correct ? 
+                                `<p style="margin: 5px 0; color: #4ade80;">Correct: ${q.options[q.correct]}</p>` 
+                                : ''
+                            }
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            // Save quiz completion to progress
+            const progress = JSON.parse(localStorage.getItem('studentProgress') || '{}');
+            const lessonId = {{ lesson_id }};
+            if (!progress[lessonId]) progress[lessonId] = {};
+            progress[lessonId].quizScore = percentage;
+            progress[lessonId].quizCompleted = true;
+            localStorage.setItem('studentProgress', JSON.stringify(progress));
+        }
+
+        function closeQuiz() {
+            document.getElementById('quizModal').style.display = 'none';
+            document.getElementById('quizContent').style.display = '';
+        }
+
+        function markComplete(lessonId) {
+            const timeSpent = Math.round((Date.now() - sessionStartTime) / 1000);
+            const progress = JSON.parse(localStorage.getItem('studentProgress') || '{}');
+            
+            progress[lessonId] = {
+                completed: true,
+                completedAt: new Date().toISOString(),
+                timeSpent: timeSpent
+            };
+
+            localStorage.setItem('studentProgress', JSON.stringify(progress));
+            alert(`✓ Lesson marked as complete! Time spent: ${Math.floor(timeSpent / 60)} minutes`);
+            
+            // Redirect to dashboard
+            setTimeout(() => {
+                window.location.href = '/dashboard';
+            }, 1000);
+        }
+
+        window.addEventListener("resize", () => {
+            engine.resize();
+        });
+
+        // Initialize scene when page loads
+        initializeScene();
+
+        // Track page unload to save time
+        window.addEventListener('beforeunload', () => {
+            const progress = JSON.parse(localStorage.getItem('studentProgress') || '{}');
+            const lessonId = {{ lesson_id }};
+            const timeSpent = Math.round((Date.now() - sessionStartTime) / 1000);
+            
+            if (!progress[lessonId]) {
+                progress[lessonId] = { timeSpent: 0 };
+            }
+            progress[lessonId].timeSpent = (progress[lessonId].timeSpent || 0) + timeSpent;
+            localStorage.setItem('studentProgress', JSON.stringify(progress));
+        });
+    </script>
+</body>
+</html>
